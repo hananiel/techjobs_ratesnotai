@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Development Employment &amp; Job Postings — United States (1979–2026)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; }
+  .header { text-align: center; padding: 32px 24px 8px; }
+  .header h1 { font-size: 1.6rem; font-weight: 700; color: #f8fafc; }
+  .header p { font-size: 0.85rem; color: #94a3b8; margin-top: 6px; }
+  .chart-wrap { position: relative; width: 95%; max-width: 1200px; margin: 20px auto; background: #1e293b; border-radius: 12px; padding: 24px; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
+  .legend-box { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 12px auto 0; font-size: 0.78rem; color: #94a3b8; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 28px; height: 4px; border-radius: 2px; }
+  .notes { max-width: 1000px; margin: 24px auto; padding: 0 24px; font-size: 0.78rem; line-height: 1.7; color: #64748b; }
+  .notes h3 { color: #94a3b8; font-size: 0.85rem; margin-bottom: 6px; }
+  .notes ul { padding-left: 18px; }
+  .notes a { color: #60a5fa; }
+  .era-label { font-size: 0.7rem; color: #475569; }
+  table { border-collapse: collapse; width: 100%; max-width: 1000px; margin: 20px auto; font-size: 0.75rem; }
+  th, td { padding: 5px 10px; border: 1px solid #334155; text-align: right; }
+  th { background: #1e293b; color: #94a3b8; }
+  td:first-child, th:first-child { text-align: left; }
+  tr:nth-child(even) { background: #1e293b22; }
+  .tab-row { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+  .tab-btn { background: #334155; color: #94a3b8; border: none; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+  .tab-btn.active { background: #3b82f6; color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Software Development Employment &amp; Job Postings — United States</h1>
+  <p>1979 – 2026 &nbsp;|&nbsp; BLS CES + Indeed Hiring Lab</p>
+</div>
+
+<div class="chart-wrap">
+  <canvas id="mainChart" height="105"></canvas>
+</div>
+
+<div class="legend-box">
+  <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6"></span> Computer Systems Design Employment (BLS CES, thousands) — actual from 1990</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6; opacity:.35; border: 1px dashed #3b82f6"></span> Pre-1990 estimate (reasoning)</span>
+  <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span> Indeed Software Dev Job Postings Index (Feb 2020 = 100)</span>
+</div>
+
+<div class="tab-row">
+  <button class="tab-btn active" onclick="showView('chart')">Chart</button>
+  <button class="tab-btn" onclick="showView('table')">Data Table</button>
+</div>
+
+<div id="tableWrap" style="display:none; padding: 0 24px;"></div>
+
+<div class="notes">
+  <h3>Sources &amp; Methodology</h3>
+  <ul>
+    <li><strong>1990–2026 (blue solid):</strong> BLS Current Employment Statistics, series CES6054150001 — "All Employees, Computer Systems Design and Related Services" (NAICS 5415). Monthly, seasonally adjusted. January values shown. This is the closest long-running BLS series tracking the software/tech services workforce.</li>
+    <li><strong>1979–1989 (blue dashed):</strong> Estimated using historical reasoning:
+      <ul>
+        <li>The BLS series begins at 409.5K in Jan 1990.</li>
+        <li>Census Bureau data shows SIC 737 "Computer Programming, Data Processing" employed ~300K in 1985 and ~160K in 1980.</li>
+        <li>The industry barely existed as a standalone sector in 1979 (~105K).</li>
+        <li>Growth averaged ~15% per year in the 1980s as PCs, enterprise software, and outsourced IT took off.</li>
+      </ul>
+    </li>
+    <li><strong>Orange line (2020–2026):</strong> Indeed Hiring Lab — Software Development Job Postings Index (seasonally adjusted, Feb 1 2020 = 100). Daily 7-day trailing average. Source: FRED series IHLIDXUSTPSOFTDEVE / Indeed Hiring Lab GitHub (CC-BY-4.0).</li>
+  </ul>
+
+  <h3 style="margin-top:14px">Key Events Annotated</h3>
+  <ul>
+    <li><strong>1981–82:</strong> Early recession; nascent software sector barely affected</li>
+    <li><strong>1995–2000:</strong> Dot-com boom — employment nearly tripled</li>
+    <li><strong>2001–03:</strong> Dot-com bust — 200K+ jobs lost</li>
+    <li><strong>2008–09:</strong> Financial crisis — brief stall</li>
+    <li><strong>2020:</strong> COVID shock, then record hiring surge</li>
+    <li><strong>2022:</strong> Peak tech hiring; Indeed index hit ~180</li>
+    <li><strong>2023–26:</strong> Tech layoffs, AI disruption; Indeed index fell to ~72</li>
+  </ul>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+// 1979-1989: Approximated via reasoning (see notes)
+// 1990-2026: BLS CES6054150001 actual January values (thousands)
+const employmentData = [
+  // year, value (thousands), isEstimate
+  [1979, 105, true],
+  [1980, 125, true],
+  [1981, 145, true],
+  [1982, 155, true],
+  [1983, 175, true],
+  [1984, 205, true],
+  [1985, 240, true],
+  [1986, 270, true],
+  [1987, 310, true],
+  [1988, 350, true],
+  [1989, 385, true],
+  // BLS actuals begin
+  [1990, 409.5, false],
+  [1991, 415.8, false],
+  [1992, 435.6, false],
+  [1993, 470.2, false],
+  [1994, 508.5, false],
+  [1995, 574.3, false],
+  [1996, 662.8, false],
+  [1997, 769.5, false],
+  [1998, 901.4, false],
+  [1999, 1070.5, false],
+  [2000, 1208.6, false],
+  [2001, 1333.8, false],
+  [2002, 1205.6, false],
+  [2003, 1122.7, false],
+  [2004, 1131.3, false],
+  [2005, 1181.6, false],
+  [2006, 1250.7, false],
+  [2007, 1328.6, false],
+  [2008, 1432.4, false],
+  [2009, 1440.9, false],
+  [2010, 1431.4, false],
+  [2011, 1501.2, false],
+  [2012, 1582.3, false],
+  [2013, 1675.1, false],
+  [2014, 1751.3, false],
+  [2015, 1866.3, false],
+  [2016, 1957.2, false],
+  [2017, 2036.1, false],
+  [2018, 2085.2, false],
+  [2019, 2153.6, false],
+  [2020, 2228.5, false],
+  [2021, 2232.6, false],
+  [2022, 2406.9, false],
+  [2023, 2478.6, false],
+  [2024, 2446.9, false],
+  [2025, 2426.3, false],
+  [2026, 2374.2, false],
+];
+
+// Indeed Software Dev Job Postings Index (annual avg approximations from daily data)
+// Feb 2020 = 100
+const indeedData = [
+  [2020, 85],   // COVID cratered mid-year; recovered by year end
+  [2021, 145],  // Massive rebound
+  [2022, 165],  // Peak in early 2022 (~180), declining by year end
+  [2023, 105],  // Sharp decline through the year
+  [2024, 85],   // Continued softening
+  [2025, 78],   // Further decline
+  [2026, 72],   // Latest reading (Mar 2026)
+];
+
+const years = employmentData.map(d => d[0]);
+const empValues = employmentData.map(d => d[1]);
+const empEstimate = employmentData.map(d => d[2] ? d[1] : null);
+const empActual = employmentData.map(d => !d[2] ? d[1] : null);
+
+// Build Indeed series aligned to full year range (null-padded)
+const indeedAligned = years.map(y => {
+  const match = indeedData.find(d => d[0] === y);
+  return match ? match[1] : null;
+});
+
+// ── CHART ─────────────────────────────────────────────────────
+const ctx = document.getElementById('mainChart').getContext('2d');
+const chart = new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      {
+        label: 'Employment — Estimated (thousands)',
+        data: empEstimate,
+        borderColor: 'rgba(59,130,246,0.4)',
+        backgroundColor: 'rgba(59,130,246,0.05)',
+        borderDash: [6, 4],
+        borderWidth: 2,
+        pointRadius: 3,
+        pointBackgroundColor: 'rgba(59,130,246,0.4)',
+        tension: 0.3,
+        yAxisID: 'y',
+        spanGaps: false,
+      },
+      {
+        label: 'Employment — BLS Actual (thousands)',
+        data: empActual,
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.08)',
+        fill: true,
+        borderWidth: 2.5,
+        pointRadius: 2,
+        pointBackgroundColor: '#3b82f6',
+        tension: 0.25,
+        yAxisID: 'y',
+        spanGaps: false,
+      },
+      {
+        label: 'Indeed Software Dev Postings Index',
+        data: indeedAligned,
+        borderColor: '#f59e0b',
+        backgroundColor: 'rgba(245,158,11,0.08)',
+        borderWidth: 2.5,
+        pointRadius: 4,
+        pointBackgroundColor: '#f59e0b',
+        tension: 0.3,
+        yAxisID: 'y1',
+        spanGaps: false,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e293b',
+        titleColor: '#f8fafc',
+        bodyColor: '#cbd5e1',
+        borderColor: '#334155',
+        borderWidth: 1,
+        callbacks: {
+          label: function(ctx) {
+            if (ctx.datasetIndex <= 1) return `Employment: ${ctx.parsed.y?.toLocaleString()}K`;
+            return `Indeed Index: ${ctx.parsed.y}`;
+          }
+        }
+      },
+      annotation: {
+        annotations: {
+          dotcom: {
+            type: 'box', xMin: 21, xMax: 24, // 2000-2003
+            backgroundColor: 'rgba(239,68,68,0.07)', borderColor: 'rgba(239,68,68,0.2)', borderWidth: 1,
+            label: { content: 'Dot-com Bust', display: true, position: 'start', color: '#94a3b8', font: { size: 10 } }
+          },
+          gfc: {
+            type: 'box', xMin: 29, xMax: 31, // 2008-2010
+            backgroundColor: 'rgba(239,68,68,0.07)', borderColor: 'rgba(239,68,68,0.2)', borderWidth: 1,
+            label: { content: 'Financial Crisis', display: true, position: 'start', color: '#94a3b8', font: { size: 10 } }
+          },
+          covid: {
+            type: 'line', xMin: 41, xMax: 41, // 2020
+            borderColor: 'rgba(239,68,68,0.4)', borderWidth: 1, borderDash: [4,4],
+            label: { content: 'COVID', display: true, position: 'start', color: '#94a3b8', font: { size: 10 } }
+          },
+          peak: {
+            type: 'point', xValue: 43, yValue: 165, yScaleID: 'y1',
+            backgroundColor: '#f59e0b', radius: 6, borderColor: '#fff', borderWidth: 1,
+          },
+          trough: {
+            type: 'point', xValue: 47, yValue: 72, yScaleID: 'y1',
+            backgroundColor: '#ef4444', radius: 6, borderColor: '#fff', borderWidth: 1,
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(71,85,105,0.25)' },
+        ticks: { color: '#64748b', maxTicksLimit: 20 }
+      },
+      y: {
+        type: 'linear', position: 'left',
+        title: { display: true, text: 'Employment (thousands)', color: '#3b82f6', font: { size: 12 } },
+        grid: { color: 'rgba(71,85,105,0.18)' },
+        ticks: { color: '#64748b', callback: v => v.toLocaleString() + 'K' },
+        min: 0,
+      },
+      y1: {
+        type: 'linear', position: 'right',
+        title: { display: true, text: 'Indeed Index (Feb 2020 = 100)', color: '#f59e0b', font: { size: 12 } },
+        grid: { drawOnChartArea: false },
+        ticks: { color: '#64748b' },
+        min: 0, max: 200,
+      }
+    }
+  }
+});
+
+// ── DATA TABLE ────────────────────────────────────────────────
+function showView(v) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const tw = document.getElementById('tableWrap');
+  const cw = document.querySelector('.chart-wrap');
+  if (v === 'table') {
+    cw.style.display = 'none';
+    tw.style.display = 'block';
+    if (!tw.innerHTML) {
+      let html = '<table><tr><th>Year</th><th>Employment (K)</th><th>Source</th><th>Indeed Index</th></tr>';
+      employmentData.forEach(d => {
+        const indeed = indeedData.find(i => i[0] === d[0]);
+        html += `<tr><td>${d[0]}</td><td>${d[1].toLocaleString()}</td><td>${d[2] ? 'Estimate' : 'BLS CES'}</td><td>${indeed ? indeed[1] : '—'}</td></tr>`;
+      });
+      html += '</table>';
+      tw.innerHTML = html;
+    }
+  } else {
+    cw.style.display = 'block';
+    tw.style.display = 'none';
+  }
+}
+</script>
+</body>
+</html>

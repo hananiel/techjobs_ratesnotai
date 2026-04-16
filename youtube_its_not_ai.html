@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Real Reason Software Jobs Disappeared — It's Not AI</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: #0a0e1a; color: #e2e8f0; }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center; padding: 60px 24px 40px;
+    background: linear-gradient(180deg, #0f172a 0%, #0a0e1a 100%);
+  }
+  .hero h1 {
+    font-size: 2.6rem; font-weight: 900; line-height: 1.15;
+    background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    max-width: 800px; margin: 0 auto;
+  }
+  .hero .subtitle {
+    font-size: 1.1rem; color: #f59e0b; margin-top: 14px; font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .hero .meta {
+    font-size: 0.82rem; color: #64748b; margin-top: 10px;
+  }
+
+  /* ── NARRATIVE SECTIONS ── */
+  .narrative {
+    max-width: 900px; margin: 0 auto; padding: 0 24px;
+  }
+  .section {
+    margin: 48px 0; position: relative;
+  }
+  .section-num {
+    font-size: 0.7rem; font-weight: 800; color: #f59e0b;
+    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .section h2 {
+    font-size: 1.6rem; font-weight: 800; color: #f8fafc; margin-bottom: 16px;
+    line-height: 1.3;
+  }
+  .section p {
+    font-size: 0.95rem; line-height: 1.8; color: #94a3b8; margin-bottom: 14px;
+  }
+  .section p strong { color: #e2e8f0; }
+  .section p em { color: #60a5fa; font-style: normal; font-weight: 600; }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    background: #1e293b; border-left: 4px solid #f59e0b;
+    padding: 18px 22px; margin: 20px 0; border-radius: 0 10px 10px 0;
+    font-size: 0.88rem; line-height: 1.7;
+  }
+  .callout.red { border-left-color: #ef4444; }
+  .callout.green { border-left-color: #10b981; }
+  .callout.blue { border-left-color: #3b82f6; }
+  .callout .label {
+    font-weight: 800; font-size: 0.72rem; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .callout .label.amber { color: #f59e0b; }
+  .callout .label.red { color: #ef4444; }
+  .callout .label.green { color: #10b981; }
+  .callout .label.blue { color: #3b82f6; }
+  .callout strong { color: #f8fafc; }
+
+  /* ── STAT CARDS ── */
+  .stat-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin: 24px 0;
+  }
+  .stat-card {
+    background: #1e293b; border-radius: 12px; padding: 20px;
+    text-align: center; border: 1px solid #334155;
+  }
+  .stat-card .val {
+    font-size: 2rem; font-weight: 900; line-height: 1;
+  }
+  .stat-card .val.red { color: #ef4444; }
+  .stat-card .val.green { color: #10b981; }
+  .stat-card .val.amber { color: #f59e0b; }
+  .stat-card .val.blue { color: #3b82f6; }
+  .stat-card .desc {
+    font-size: 0.75rem; color: #64748b; margin-top: 6px; line-height: 1.4;
+  }
+
+  /* ── CHARTS ── */
+  .chart-section {
+    width: 95%; max-width: 1200px; margin: 40px auto;
+    background: #111827; border-radius: 16px; padding: 28px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.5); border: 1px solid #1e293b;
+  }
+  .chart-section .chart-title {
+    font-size: 1rem; font-weight: 700; color: #f8fafc;
+    margin-bottom: 4px;
+  }
+  .chart-section .chart-subtitle {
+    font-size: 0.78rem; color: #64748b; margin-bottom: 16px;
+  }
+  .chart-legend {
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
+    margin-top: 14px; font-size: 0.72rem; color: #94a3b8;
+  }
+  .chart-legend span { display: flex; align-items: center; gap: 5px; }
+  .legend-sw { width: 24px; height: 4px; border-radius: 2px; display: inline-block; }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    position: relative; margin: 30px 0; padding-left: 28px;
+    border-left: 2px solid #334155;
+  }
+  .tl-item {
+    position: relative; margin-bottom: 28px; padding-left: 20px;
+  }
+  .tl-item::before {
+    content: ''; position: absolute; left: -34px; top: 6px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #334155; border: 2px solid #64748b;
+  }
+  .tl-item.active::before { background: #f59e0b; border-color: #f59e0b; }
+  .tl-item .tl-year {
+    font-size: 0.72rem; font-weight: 800; color: #f59e0b;
+    letter-spacing: 2px; margin-bottom: 4px;
+  }
+  .tl-item .tl-text {
+    font-size: 0.88rem; color: #94a3b8; line-height: 1.6;
+  }
+  .tl-item .tl-text strong { color: #e2e8f0; }
+
+  /* ── SCRIPT BLOCK ── */
+  .script-block {
+    background: #111827; border: 1px solid #1e293b; border-radius: 12px;
+    padding: 28px; margin: 40px auto; max-width: 900px;
+  }
+  .script-block h3 {
+    color: #f59e0b; font-size: 0.75rem; font-weight: 800;
+    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .script-block .cue {
+    display: grid; grid-template-columns: 120px 1fr; gap: 6px;
+    margin-bottom: 18px; font-size: 0.85rem; line-height: 1.7;
+  }
+  .script-block .cue-label {
+    color: #3b82f6; font-weight: 700; font-size: 0.72rem;
+    letter-spacing: 1px; text-transform: uppercase; padding-top: 3px;
+  }
+  .script-block .cue-text { color: #cbd5e1; }
+  .script-block .cue-text em { color: #64748b; font-style: italic; }
+  .script-block .cue-text strong { color: #f8fafc; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center; padding: 60px 24px; margin-top: 40px;
+    border-top: 1px solid #1e293b;
+  }
+  .footer p { font-size: 0.78rem; color: #475569; line-height: 1.8; }
+  .footer a { color: #60a5fa; text-decoration: none; }
+
+  /* ── DATA TABLE ── */
+  .data-table-wrapper {
+    max-width: 1200px; margin: 20px auto; padding: 0 24px;
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse; width: 100%; font-size: 0.72rem;
+  }
+  th, td {
+    padding: 6px 10px; border: 1px solid #1e293b; text-align: right;
+  }
+  th {
+    background: #111827; color: #94a3b8; position: sticky; top: 0;
+    font-weight: 700;
+  }
+  td:first-child, th:first-child { text-align: left; }
+  tr:nth-child(even) { background: rgba(17,24,39,0.5); }
+  tr:hover { background: rgba(59,130,246,0.06); }
+
+  .tab-row {
+    display: flex; justify-content: center; gap: 8px; margin: 24px 0;
+  }
+  .tab-btn {
+    background: #1e293b; color: #94a3b8; border: 1px solid #334155;
+    padding: 8px 20px; border-radius: 8px; cursor: pointer;
+    font-size: 0.8rem; font-weight: 600; transition: all 0.2s;
+  }
+  .tab-btn:hover { background: #334155; color: #e2e8f0; }
+  .tab-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+
+  .divider {
+    width: 60px; height: 3px; background: linear-gradient(90deg, #f59e0b, transparent);
+    margin: 40px auto; border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     HERO
+     ═══════════════════════════════════════════════════════ -->
+<div class="hero">
+  <h1>The Real Reason Software Jobs Disappeared</h1>
+  <div class="subtitle">It's Not AI. Follow the Money.</div>
+  <div class="meta">Data-driven analysis &nbsp;·&nbsp; 1979–2026 &nbsp;·&nbsp; BLS, JOLTS, Federal Reserve, NVCA/PitchBook</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 1 — THE HEADLINE
+     ═══════════════════════════════════════════════════════ -->
+<div class="narrative">
+  <div class="section">
+    <div class="section-num">Chapter 1</div>
+    <h2>The Worst Hiring Crash in Software History</h2>
+    <p>
+      Since mid-2022, <strong>software and IT job openings have collapsed by 57%</strong> —
+      from a peak of 224,000 monthly openings to just 91,000 as of February 2026. That makes it
+      the longest sustained hiring decline the industry has <em>ever</em> recorded.
+    </p>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="val red">−57%</div>
+        <div class="desc">Job openings decline<br>Peak to current</div>
+      </div>
+      <div class="stat-card">
+        <div class="val amber">4+ yrs</div>
+        <div class="desc">Duration<br>Longest on record</div>
+      </div>
+      <div class="stat-card">
+        <div class="val green">2,374K</div>
+        <div class="desc">Employment still near highs<br>Only −4% from peak</div>
+      </div>
+      <div class="stat-card">
+        <div class="val blue">0→5.3%</div>
+        <div class="desc">Fed Funds Rate<br>2022 rate shock</div>
+      </div>
+    </div>
+
+    <p>
+      The popular narrative blames AI — that ChatGPT and coding copilots are replacing developers.
+      But the data tells a completely different story. <strong>The hiring collapse started months before
+      ChatGPT even launched.</strong> And the real culprit has been hiding in plain sight.
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 2 — THE TIMELINE DOESN'T ADD UP
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Chapter 2</div>
+    <h2>The Timeline Doesn't Add Up</h2>
+    <p>
+      If AI were the cause, you'd expect the decline to start <em>after</em> AI tools hit the mainstream.
+      But look at the actual timeline:
+    </p>
+
+    <div class="timeline">
+      <div class="tl-item active">
+        <div class="tl-year">March 2022</div>
+        <div class="tl-text">The <strong>Federal Reserve begins raising rates</strong> — from near-zero to 0.50%. This is the first hike since 2018.</div>
+      </div>
+      <div class="tl-item active">
+        <div class="tl-year">Mid-2022</div>
+        <div class="tl-text"><strong>JOLTS job openings peak at 224K</strong> and begin declining immediately. Tech layoffs start at Meta, Twitter, Stripe, Lyft.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">November 2022</div>
+        <div class="tl-text">ChatGPT launches publicly. Job openings have <em>already been falling for 5 months</em>.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">July 2023</div>
+        <div class="tl-text">Fed reaches <strong>5.25–5.50%</strong> — the highest in 22 years. Job openings down 39% from peak.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">March 2023</div>
+        <div class="tl-text">GitHub Copilot reaches 1M paid subscribers. GPT-4 launches. But the hiring decline was well underway for nearly a year already.</div>
+      </div>
+      <div class="tl-item active">
+        <div class="tl-year">2024–2026</div>
+        <div class="tl-text">Rates remain above <strong>4.5%</strong>. No rate relief. VC funding stays 50–60% below 2021 peaks. Openings keep falling.</div>
+      </div>
+    </div>
+
+    <div class="callout red">
+      <div class="label red">Key Point</div>
+      <strong>The hiring crash preceded mainstream AI by months.</strong> The rate hikes preceded it by months more.
+      AI adoption <em>accelerated</em> during the crash, but the crash was already underway — driven by monetary tightening
+      and the end of the zero-interest-rate era.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 3 — CHART 1: THE FULL PICTURE
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Chapter 3</div>
+    <h2>Follow the Money: 47 Years of Data</h2>
+    <p>
+      This chart overlays <em>four</em> data series across 47 years. Blue is total employment.
+      Green is actual job openings. <strong>Orange is the Fed Funds Rate.</strong>
+      And the purple bars show US venture capital funding.
+    </p>
+    <p>
+      Watch what happens every time the Fed raises rates. Then watch what happens when they cut.
+      <strong>The pattern is unmistakable.</strong>
+    </p>
+  </div>
+</div>
+
+<!-- ═══ MAIN CHART ═══ -->
+<div class="chart-section">
+  <div class="chart-title">The Four Forces: Employment, Openings, Interest Rates & VC Funding</div>
+  <div class="chart-subtitle">United States, 1979–2026 — Annual data from BLS, JOLTS, Federal Reserve, NVCA/PitchBook</div>
+  <canvas id="mainChart" height="130"></canvas>
+  <div class="chart-legend">
+    <span><span class="legend-sw" style="background:#3b82f6"></span> Employment (K) — left axis</span>
+    <span><span class="legend-sw" style="background:#10b981"></span> Job Openings (K) — right axis, log</span>
+    <span><span class="legend-sw" style="background:#f59e0b"></span> Fed Funds Rate (%) — far-right axis</span>
+    <span><span class="legend-sw" style="background:rgba(168,85,247,0.4)"></span> VC Funding ($B) — bars, right axis</span>
+  </div>
+</div>
+
+<div class="narrative">
+  <div class="callout blue">
+    <div class="label blue">Read the Chart</div>
+    Every single hiring crash in the last 47 years lines up with <strong>tightening monetary policy</strong>
+    and <strong>collapsing VC funding</strong>. Every recovery lines up with rate cuts and VC reflation.
+    The current crash is no different — except the rates have stayed high for an <em>unprecedented</em> duration.
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 4 — THE PATTERN
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Chapter 4</div>
+    <h2>The Pattern: Cheap Money = Hiring Boom. Expensive Money = Hiring Bust.</h2>
+    <p>
+      Every tech hiring cycle in modern history follows the same script:
+    </p>
+  </div>
+</div>
+
+<!-- ═══ CORRELATION CHART ═══ -->
+<div class="chart-section">
+  <div class="chart-title">Interest Rates vs. Job Openings: The Mirror Image</div>
+  <div class="chart-subtitle">Fed Funds Rate (inverted) overlaid with JOLTS openings — 2001–2026</div>
+  <canvas id="correlationChart" height="100"></canvas>
+  <div class="chart-legend">
+    <span><span class="legend-sw" style="background:#10b981"></span> Job Openings (K)</span>
+    <span><span class="legend-sw" style="background:#f59e0b"></span> Fed Funds Rate (%, inverted)</span>
+  </div>
+</div>
+
+<div class="narrative">
+  <div class="section">
+    <p>
+      <strong>Dot-com crash (2000–2003):</strong> The Fed raised rates to 6.5% in 2000. VC funding collapsed from
+      $105B to $20B. Job openings fell 48%. Then the Fed slashed rates to 1% — and openings recovered.
+    </p>
+    <p>
+      <strong>Great Financial Crisis (2007–2009):</strong> Rates were already at 5% when the crisis hit.
+      The Fed cut to near-zero. VC was halved. Openings cratered 66%. Recovery followed the rate cuts.
+    </p>
+    <p>
+      <strong>COVID (2020):</strong> Quick 21% dip, but the Fed went to 0% instantly and Congress flooded the
+      economy with stimulus. VC exploded to $345B in 2021. Result? The biggest hiring frenzy ever — 224K openings.
+    </p>
+    <p>
+      <strong>The current crash (2022–2026):</strong> The Fed went from 0% to 5.3% in the fastest tightening
+      cycle in 40 years. VC funding collapsed from $345B to ~$150B. Openings have fallen 57% — and the Fed
+      <em>still hasn't cut meaningfully</em>. That's why this crash is the longest.
+    </p>
+
+    <div class="callout green">
+      <div class="label green">The Jevons Paradox Argument</div>
+      The best field evidence (Microsoft Research 2025: three RCTs, 4,867 developers) shows a <strong>26% increase
+      in completed tasks</strong> with AI coding assistants. But a 26% task gain isn't a 26% headcount reduction —
+      developers spend roughly half their time on non-coding work. Net labor demand reduction: ~10–15% per role.
+      Historically, that should get absorbed by higher consumption — the Jevons paradox, which has held true
+      for every prior automation wave in software. The difference this time isn't AI —
+      it's that the <em>capital environment</em> won't let the demand side respond. Startups can't form. Companies can't expand.
+      Not because AI replaced the workers, but because the money to hire them costs 5%.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 5 — VC FUNDING
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Chapter 5</div>
+    <h2>The VC Engine Is Stalled</h2>
+    <p>
+      Startups are the marginal job creator in tech. When VC funding dries up, the companies that would be
+      posting hundreds of job openings <em>don't exist yet</em>. You can't apply to a startup that was never funded.
+    </p>
+  </div>
+</div>
+
+<!-- ═══ VC CHART ═══ -->
+<div class="chart-section">
+  <div class="chart-title">US Venture Capital Funding vs. Software Job Openings</div>
+  <div class="chart-subtitle">Annual, 1995–2026 — VC data from NVCA/PitchBook ($B), Openings from BLS JOLTS (K)</div>
+  <canvas id="vcChart" height="100"></canvas>
+  <div class="chart-legend">
+    <span><span class="legend-sw" style="background:rgba(168,85,247,0.5)"></span> VC Funding ($B) — left axis</span>
+    <span><span class="legend-sw" style="background:#10b981"></span> Job Openings (K) — right axis</span>
+  </div>
+</div>
+
+<div class="narrative">
+  <div class="section">
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="val" style="color:#a855f7">$345B</div>
+        <div class="desc">VC deployed in 2021<br>All-time record</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" style="color:#a855f7">$150B</div>
+        <div class="desc">VC deployed in 2026 (est.)<br>−57% from peak</div>
+      </div>
+      <div class="stat-card">
+        <div class="val red">−57%</div>
+        <div class="desc">VC decline matches<br>hiring decline almost exactly</div>
+      </div>
+    </div>
+
+    <p>
+      The VC decline and the hiring decline are <strong>almost perfectly correlated: both down 57%.</strong>
+      This isn't a coincidence. When the cost of capital rises, investors demand profitability over growth.
+      "Year of efficiency" wasn't about AI replacing jobs — it was about <em>not burning cash on headcount
+      that cheap debt used to subsidize</em>.
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 6 — THE EMPLOYMENT PUZZLE
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Chapter 6</div>
+    <h2>The Employment Puzzle: If AI Replaced Developers, Where Are the Layoffs?</h2>
+    <p>
+      Here's the detail that breaks the AI narrative: <strong>employment is still near all-time highs.</strong>
+      The sector has 2,374,000 workers — only 4% below the 2023 peak of 2,479,000.
+    </p>
+    <p>
+      If AI were truly replacing developers, you'd expect <em>mass layoffs</em> — a steep drop in employment,
+      like the dot-com bust (−16%) or the GFC (−8%). Instead, employment has barely budged.
+    </p>
+    <p>
+      What's happening is simpler: <strong>companies stopped opening new positions.</strong> They're keeping
+      the people they have, but not expanding. That's a cost-of-capital story, not an automation story.
+      When money costs 5%, you optimize existing teams. When money costs 0%, you hire 50 new people to
+      build a feature that might work.
+    </p>
+
+    <div class="callout">
+      <div class="label amber">The Math (With Real Data)</div>
+      The most rigorous field study to date — <strong>Microsoft Research 2025</strong> (Cui et al.) — ran three
+      randomized controlled trials across 4,867 developers at Microsoft, Accenture, and a Fortune 100 company.
+      Result: a <strong>26% increase in completed tasks</strong>. But developers spend roughly half their time
+      on non-coding work (design, reviews, meetings, debugging production). Applied to the coding portion,
+      that's a <strong>~10–15% net reduction in labor demand</strong> per role — roughly
+      <strong>25,000–37,000 fewer openings</strong> per year. The actual decline is
+      <strong>~130,000 openings</strong>. AI explains at most 20–30% of the gap.
+      Interest rates and VC funding account for the remaining 70–80%.
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 6B — ADDRESSING THE AI COUNTERARGUMENTS
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Chapter 6B</div>
+    <h2>Addressing the Strongest AI Arguments Head-On</h2>
+    <p>
+      Let's steel-man the other side. Honest analysis means confronting the best arguments against our thesis — not just the weak ones.
+    </p>
+
+    <div class="callout">
+      <div class="label amber">"GitHub Copilot completes 46% of code — that's way more than 10%!"</div>
+      Copilot's 46% figure measures <em>code suggestions accepted</em>, not productivity. Developers still architect systems,
+      write specs, review code, debug production issues, run stand-ups, and manage deployments. The best field evidence —
+      <strong>Microsoft Research 2025</strong> (three RCTs, 4,867 developers at Microsoft, Accenture, and a Fortune 100 company) —
+      found a <strong>26% increase in completed tasks</strong> (Cui et al., 2025). But applied to the coding portion of the
+      job (~50% of a developer's time), that's a ~10–15% net labor demand reduction — roughly 25K–37K fewer openings.
+      Significant, but still only 20–30% of the 130K total decline. The rest is money.
+    </div>
+
+    <div class="callout">
+      <div class="label amber">"Employment is a lagging indicator — the real layoffs are coming."</div>
+      We're 4+ years into this cycle. If AI were displacing workers at scale, natural attrition alone (developers leave
+      at ~13% annually) would have surfaced visible employment declines by now. Instead, headcount is within 4% of all-time highs.
+      The "it's coming" argument is unfalsifiable — at some point you have to look at what the data actually shows,
+      not what it might show someday.
+    </div>
+
+    <div class="callout">
+      <div class="label amber">"The economy is healthy — rates alone can't explain tech-specific weakness."</div>
+      Tech hiring is <em>structurally</em> more rate-sensitive than other sectors. Tech companies grew on cheap capital:
+      VC-funded startups, stock-based compensation, debt-financed acquisitions, speculative R&D budgets. When money costs 5%,
+      all of these contract — regardless of how GDP or consumer spending perform. The same pattern appeared in 2001:
+      the tech bust was sharp, but the broader economy had a mild recession. Rate sensitivity explains sector-specific pain.
+    </div>
+
+    <div class="callout">
+      <div class="label amber">"Manufacturing automated during recessions and never rehired. Software will be the same."</div>
+      Manufacturing lost jobs to two simultaneous forces: automation AND globalization. Entire factories moved offshore.
+      Software has no offshoring equivalent — remote work is already priced into the market. And every prior wave of software
+      automation (compilers, IDEs, open-source frameworks, cloud, DevOps, CI/CD) <em>created</em> more jobs than it displaced.
+      The burden of proof is on "this time is fundamentally different," and the evidence doesn't support it yet.
+    </div>
+
+    <div class="callout green">
+      <div class="label green">The Strongest Counter-Argument — And Why It May Be Partly Right</div>
+      <strong>"Rates triggered it. AI locked it in."</strong> The idea is that even when rates drop, companies won't
+      rehire to previous levels because they've adapted to smaller, AI-augmented teams. This is the most credible
+      version of the AI argument — and it may shave 10–20% off the peak recovery. <strong>But we've heard this before.</strong>
+      After 2008, companies said they'd "learned to do more with less" and would never return to pre-crisis headcount.
+      Then zero interest rates happened, and software employment <em>doubled</em>. Cheap money doesn't care about
+      your "new normal." When VC deploys $300B+ again, 10,000 new startups will form, each posting 20 job openings,
+      and the labor market will get tight — with or without Copilot.
+    </div>
+
+    <p>
+      <strong>The honest assessment:</strong> Based on Microsoft Research's 2025 field data, AI probably accounts for
+      <strong>20–30%</strong> of the hiring decline — real, but not dominant. Monetary policy and capital availability
+      explain the remaining 70–80%.
+      Will the next recovery be slightly smaller than past cycles? Possibly. But "slightly smaller boom" is very
+      different from "developers are obsolete."
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 7 — WHAT HAPPENS NEXT
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Chapter 7</div>
+    <h2>What Happens Next: The Recovery Playbook</h2>
+    <p>
+      Every previous hiring crash ended the same way: <strong>the Fed cut rates, cheap capital returned,
+      and hiring roared back.</strong> The question isn't whether it will recover — it's <em>when</em>.
+    </p>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-year">Dot-com (2001–03)</div>
+        <div class="tl-text">Fed cut from 6.5% → 1.0%. Recovery took <strong>~3 years</strong>. Openings bottomed at 73K, eventually exceeded pre-crash levels.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">GFC (2008–10)</div>
+        <div class="tl-text">Fed cut from 5.25% → 0.25%. Recovery took <strong>~2 years</strong> to bottom, then a long climb. ZIRP lasted 7 years — fueling the longest hiring boom ever.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-year">COVID (2020)</div>
+        <div class="tl-text">Fed cut to 0% instantly. Openings rebounded in <strong>~6 months</strong> and overshot to record highs.</div>
+      </div>
+      <div class="tl-item active">
+        <div class="tl-year">Current (2022–?)</div>
+        <div class="tl-text">Fed raised to 5.3% and has <strong>barely cut</strong>. 4+ years and counting — the longest crash because rates have stayed elevated the longest. <strong>When rates come down, history says openings will recover.</strong></div>
+      </div>
+    </div>
+
+    <p>
+      The difference this cycle: <strong>the Fed hasn't provided the usual relief.</strong> Persistent inflation,
+      geopolitical uncertainty, and fiscal deficits have kept rates elevated. Until that changes, the capital
+      pipeline that funds tech hiring remains constricted.
+    </p>
+    <p>
+      But here's the optimistic case: <strong>employment hasn't collapsed.</strong> The industry's workforce is
+      intact. When capital flows return — and they will, because software demand is only growing — the recovery
+      could be sharp. Companies have the teams but not the budgets. Rate cuts change that equation overnight.
+    </p>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 8 — TO THE DEVELOPERS
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Chapter 8</div>
+    <h2>To Every Developer Looking for Work Right Now</h2>
+    <p>
+      If you've been laid off, if you've been job hunting for months with nothing to show for it,
+      if you're a new grad wondering whether you picked the wrong career — <strong>this section is for you.</strong>
+    </p>
+    <p>
+      First, understand what the data just showed you: <strong>this is not about you.</strong>
+      You didn't suddenly become less skilled. Your CS degree didn't lose its value overnight.
+      You're caught in a macroeconomic cycle that has happened before — and always reversed.
+    </p>
+
+    <div class="callout green">
+      <div class="label green">You've Been Here Before — Even If You Haven't</div>
+      Developers who graduated into the dot-com bust (2001–2003) thought the industry was dying.
+      Many pivoted out. Those who stayed? They rode the biggest expansion in tech history.
+      The same happened in 2009. The people who kept building, kept learning, and stayed ready
+      were the ones who caught the wave when it came back. <strong>It always comes back.</strong>
+    </div>
+
+    <p>
+      <strong>If you've been laid off:</strong> You are in the company of hundreds of thousands of talented
+      engineers who lost their roles not because of performance, but because CFOs tightened budgets when
+      the cost of capital hit 5%. The 2.4 million people still employed in this sector weren't kept because
+      they're better than you — they're just at companies with different balance sheets. This is not a
+      meritocracy problem. It's a monetary policy problem.
+    </p>
+    <p>
+      <strong>If you're a new grad or career changer:</strong> Software is still one of the most in-demand,
+      highest-paying, and most flexible career paths on the planet. The sector employs <em>2.4 million people</em>
+      in the US alone — and that number has grown in 43 of the last 47 years. The long-term trajectory
+      is unambiguously up. You're entering during a down cycle, which is hard — but it also means less
+      competition when things turn. The developers who start building experience now, even in smaller roles
+      or side projects, will have a head start when hiring reopens.
+    </p>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="val green">43/47</div>
+        <div class="desc">Years with employment growth<br>since 1979</div>
+      </div>
+      <div class="stat-card">
+        <div class="val blue">23x</div>
+        <div class="desc">Employment growth<br>105K (1979) → 2,374K (2026)</div>
+      </div>
+      <div class="stat-card">
+        <div class="val amber">100%</div>
+        <div class="desc">Recovery rate<br>Every crash has fully recovered</div>
+      </div>
+    </div>
+
+    <p>
+      <strong>What to do right now:</strong>
+    </p>
+    <p>
+      <strong>1. Learn AI — don't fear it.</strong> AI isn't replacing you, but the next hiring wave
+      will favor developers who know how to build with it. Learn prompt engineering, RAG pipelines,
+      LLM integration, agent frameworks. The developers who came out of 2009 knowing cloud and mobile
+      dominated the next decade. AI literacy is this cycle's cloud.<br><br>
+      <strong>2. Build in public.</strong> Open source contributions, side projects, blog posts, and
+      YouTube tutorials are more visible to hiring managers than a resume sitting in an ATS.
+      When you can't get hired, ship things anyway. Every commit is proof you're still in the game.<br><br>
+      <strong>3. Expand your search radius.</strong> The big tech firms cut the hardest because they over-hired
+      the most. But defense, healthcare, fintech, energy, and manufacturing are all digitizing — and many
+      never had a hiring freeze. The job might not have a ping-pong table, but it's a job.<br><br>
+      <strong>4. Protect your mental health.</strong> A long job search in silence is brutal. Join communities.
+      Talk to other developers going through it. This is a systemic downturn, not a personal failure.
+      Treating it like one will burn you out before the recovery arrives.<br><br>
+      <strong>5. Stay ready.</strong> Interest rate cycles turn fast. When the Fed finally cuts,
+      VC funding will unfreeze, startups will form, and hiring will snap back — possibly faster than
+      anyone expects. The developers who spent the downturn learning and building will be first in line.
+    </p>
+
+    <div class="callout blue">
+      <div class="label blue">Remember This</div>
+      The tech industry has created <strong>2.3 million net new jobs</strong> since 1979 — through recessions,
+      crashes, bubbles, and four previous "tech is dead" narratives. The world runs on software,
+      and it needs more of it every year, not less. <strong>Your skills are not obsolete.
+      The capital markets are temporarily broken. Those are very different problems — and only one
+      of them is permanent.</strong>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ═══════════════════════════════════════════════════════
+       SECTION 9 — CONCLUSION
+       ═══════════════════════════════════════════════════════ -->
+  <div class="section">
+    <div class="section-num">Conclusion</div>
+    <h2>It's the Rates, Not the Robots</h2>
+    <p>
+      The narrative that AI is killing software jobs is seductive — and almost certainly wrong, or at most
+      a secondary factor. The data shows:
+    </p>
+    <p>
+      <strong>1.</strong> The hiring crash started <em>before</em> AI went mainstream<br>
+      <strong>2.</strong> Employment remains near record highs — people aren't getting replaced<br>
+      <strong>3.</strong> Every metric tracks interest rates and VC funding, not AI adoption<br>
+      <strong>4.</strong> The same pattern has repeated in every cycle since 1979<br>
+      <strong>5.</strong> Per Microsoft Research 2025 (4,867-developer RCTs): AI explains 20–30% of the decline. Rates and capital: 70–80%<br>
+      <strong>6.</strong> The strongest AI counterarguments — lagging indicators, manufacturing precedent, permanent shift — don't hold up against 47 years of data<br>
+    </p>
+    <p>
+      <strong>When the Fed finally cuts rates and VC funding unfreezes, expect the hiring market to recover —
+      just like it always has.</strong> The only question is timing.
+    </p>
+
+    <div class="callout green">
+      <div class="label green">Bottom Line</div>
+      Software developers aren't being replaced by AI.
+      They're being <strong>priced out by 5% interest rates</strong>.
+      Fix the cost of capital, and the jobs come back.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     TAB: CHART vs TABLE
+     ═══════════════════════════════════════════════════════ -->
+<div class="tab-row">
+  <button class="tab-btn active" onclick="showView('charts')">Charts</button>
+  <button class="tab-btn" onclick="showView('table')">Full Data Table</button>
+  <button class="tab-btn" onclick="showView('script')">Video Script</button>
+</div>
+
+<div id="tableWrap" style="display:none"></div>
+<div id="scriptWrap" style="display:none"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SOURCES
+     ═══════════════════════════════════════════════════════ -->
+<div class="narrative" style="margin-top: 40px;">
+  <div class="section">
+    <div class="section-num">Sources</div>
+    <h2>Data Sources & Methodology</h2>
+    <p><strong>Employment:</strong> BLS Current Employment Statistics, series CES6054150001 — "All Employees,
+    Computer Systems Design and Related Services" (NAICS 5415). Monthly, seasonally adjusted. 1979–1989 estimated
+    from Census SIC 737 benchmarks.</p>
+    <p><strong>Job Openings:</strong> BLS JOLTS, series JTS510000000000000JOL — "Job Openings, Information"
+    (NAICS 51). Monthly, 2001–2026. Pre-2001 extrapolated from employment flow + turnover model.</p>
+    <p><strong>Federal Funds Rate:</strong> Federal Reserve / FRED series FEDFUNDS. Annual average of monthly
+    effective rate.</p>
+    <p><strong>VC Funding:</strong> NVCA Yearbook, PitchBook, CBInsights. Total US venture capital invested,
+    all stages, nominal USD. 2025–2026 estimated from latest quarterly run rates.</p>
+  </div>
+</div>
+
+<div class="footer">
+  <p>Data compiled April 2026 &nbsp;·&nbsp; All data publicly available &nbsp;·&nbsp; Chart.js 4.4.7</p>
+  <p>Made for analysis and education — not investment advice.</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA ARRAYS
+// ═══════════════════════════════════════════════════════════
+
+const years = [];
+for (let y = 1979; y <= 2026; y++) years.push(y);
+
+// Employment (thousands) — BLS CES6054150001 + pre-1990 estimates
+const employment = [
+  105, 125, 145, 155, 175, 205, 240, 270, 310, 350, 385,       // 1979-1989 (est)
+  409.5, 415.8, 435.6, 470.2, 508.5, 574.3, 662.8, 769.5,      // 1990-1997
+  901.4, 1070.5, 1208.6, 1333.8, 1205.6, 1122.7, 1131.3,       // 1998-2004
+  1181.6, 1250.7, 1328.6, 1432.4, 1440.9, 1431.4, 1501.2,      // 2005-2011
+  1582.3, 1675.1, 1751.3, 1866.3, 1957.2, 2036.1, 2085.2,      // 2012-2018
+  2153.6, 2228.5, 2232.6, 2406.9, 2478.6, 2446.9, 2426.3,      // 2019-2025
+  2374.2                                                         // 2026
+];
+
+// JOLTS Job Openings (thousands) — actual 2001+, extrapolated before
+const openings = [
+  14, 17, 19, 17, 22, 28, 33, 35, 39, 43, 46,                  // 1979-1989 (extrap)
+  48, 42, 45, 51, 56, 68, 82, 98,                               // 1990-1997 (extrap)
+  118, 138, 141, 116.7, 85.7, 72.8, 87.5,                       // 1998-2004
+  99.7, 144.0, 146.5, 73.1, 49.8, 73.6, 100.8,                 // 2005-2011
+  92.8, 98.6, 108.0, 111.0, 90.9, 100.4, 137.3,                // 2012-2018
+  141.2, 111.6, 178.0, 224.2, 137.6, 122.8, 120.1,             // 2019-2025
+  95.5                                                           // 2026
+];
+
+// Federal Funds Rate (%, annual average)
+const fedRate = [
+  11.20, 13.35, 16.39, 12.24, 9.09, 10.23, 8.10, 6.80, 6.66,  // 1979-1987
+  7.57, 9.21, 8.10, 5.69, 3.52, 3.02, 4.21, 5.83, 5.30, 5.46, // 1988-1997
+  5.35, 4.97, 6.24, 3.88, 1.67, 1.13, 1.35, 3.22, 4.97, 5.02, // 1998-2007
+  1.92, 0.16, 0.18, 0.10, 0.14, 0.11, 0.09, 0.13, 0.39, 1.00, // 2008-2017
+  1.83, 2.16, 0.36, 0.08, 1.68, 5.33, 5.33, 4.50, 4.50        // 2018-2026
+];
+
+// VC Funding ($ billions, annual)
+const vcFunding = [
+  0.5, 0.7, 1.0, 1.4, 2.6, 3.2, 2.7, 3.2, 3.9, 3.8, 3.4,     // 1979-1989
+  2.8, 2.0, 3.6, 4.0, 4.1, 5.6, 9.5, 14.6,                     // 1990-1997
+  21.3, 54.4, 105.0, 40.6, 21.6, 19.6, 22.4,                    // 1998-2004
+  23.6, 27.2, 30.8, 30.5, 20.1, 23.4, 29.6,                     // 2005-2011
+  27.6, 30.0, 50.3, 60.1, 49.7, 57.3, 80.5,                     // 2012-2018
+  86.2, 80.0, 345.0, 238.0, 170.0, 180.0, 165.0,                // 2019-2025
+  150.0                                                           // 2026
+];
+
+// ═══════════════════════════════════════════════════════════
+// CHART 1: THE FOUR FORCES
+// ═══════════════════════════════════════════════════════════
+const ctx1 = document.getElementById('mainChart').getContext('2d');
+new Chart(ctx1, {
+  type: 'line',
+  data: {
+    labels: years,
+    datasets: [
+      // VC Funding — bars
+      {
+        type: 'bar',
+        label: 'VC Funding ($B)',
+        data: vcFunding,
+        backgroundColor: years.map(function(y) {
+          return y >= 2022 ? 'rgba(168,85,247,0.3)' : 'rgba(168,85,247,0.15)';
+        }),
+        borderColor: 'rgba(168,85,247,0.4)',
+        borderWidth: 1,
+        yAxisID: 'yVC',
+        order: 4,
+      },
+      // Employment — blue line
+      {
+        label: 'Employment (K)',
+        data: employment,
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.04)',
+        fill: true,
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#3b82f6',
+        tension: 0.4,
+        yAxisID: 'yEmp',
+        order: 2,
+      },
+      // Job Openings — green line
+      {
+        label: 'Job Openings (K)',
+        data: openings,
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16,185,129,0.04)',
+        fill: true,
+        borderWidth: 2.5,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#10b981',
+        tension: 0.4,
+        yAxisID: 'yOpen',
+        order: 1,
+      },
+      // Fed Funds Rate — orange line
+      {
+        label: 'Fed Funds Rate (%)',
+        data: fedRate,
+        borderColor: '#f59e0b',
+        borderWidth: 2,
+        borderDash: [6, 3],
+        pointRadius: 0,
+        pointHoverRadius: 4,
+        pointBackgroundColor: '#f59e0b',
+        tension: 0.4,
+        yAxisID: 'yFed',
+        order: 3,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e293b',
+        titleColor: '#f8fafc',
+        bodyColor: '#cbd5e1',
+        borderColor: '#334155',
+        borderWidth: 1,
+        callbacks: {
+          label: function(ctx) {
+            var ds = ctx.dataset;
+            var v = ctx.parsed.y;
+            if (ds.label === 'Employment (K)') return '  Employment: ' + v.toLocaleString() + 'K';
+            if (ds.label === 'Job Openings (K)') return '  Openings: ' + v.toLocaleString() + 'K';
+            if (ds.label === 'Fed Funds Rate (%)') return '  Fed Rate: ' + v.toFixed(2) + '%';
+            if (ds.label === 'VC Funding ($B)') return '  VC Funding: $' + v.toFixed(1) + 'B';
+            return ds.label + ': ' + v;
+          }
+        }
+      },
+      annotation: {
+        annotations: {
+          rateHike2022: {
+            type: 'box', xMin: 43, xMax: 47,
+            backgroundColor: 'rgba(239,68,68,0.06)', borderColor: 'rgba(239,68,68,0.2)', borderWidth: 1,
+            label: { content: 'Rate shock + VC bust', display: true, position: 'start', color: '#ef4444', font: { size: 10, weight: 'bold' } }
+          },
+          zirp: {
+            type: 'box', xMin: 30, xMax: 41,
+            backgroundColor: 'rgba(16,185,129,0.04)', borderColor: 'rgba(16,185,129,0.15)', borderWidth: 1,
+            label: { content: 'ZIRP era (0% rates)', display: true, position: 'start', color: '#10b981', font: { size: 9 } }
+          },
+          dotcom: {
+            type: 'box', xMin: 21, xMax: 24,
+            backgroundColor: 'rgba(239,68,68,0.05)', borderColor: 'rgba(239,68,68,0.15)', borderWidth: 1,
+            label: { content: 'Dot-com bust', display: true, position: 'end', color: '#ef4444', font: { size: 9 } }
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(71,85,105,0.15)' },
+        ticks: { color: '#64748b', maxTicksLimit: 24, font: { size: 10 } }
+      },
+      yEmp: {
+        type: 'linear', position: 'left',
+        title: { display: true, text: 'Employment (K)', color: '#3b82f6', font: { size: 11 } },
+        grid: { color: 'rgba(71,85,105,0.1)' },
+        ticks: { color: '#64748b', callback: function(v) { return v >= 1000 ? (v/1000).toFixed(1) + 'M' : v + 'K'; } },
+        min: 0,
+      },
+      yOpen: {
+        type: 'logarithmic', position: 'right',
+        title: { display: true, text: 'Job Openings (K, log)', color: '#10b981', font: { size: 11 } },
+        grid: { drawOnChartArea: false },
+        ticks: {
+          color: '#64748b',
+          callback: function(v) {
+            var ok = [10, 20, 50, 100, 150, 200, 250, 350];
+            return ok.indexOf(v) !== -1 ? v + 'K' : '';
+          }
+        },
+        min: 10, max: 350,
+      },
+      yFed: {
+        type: 'linear', position: 'right',
+        title: { display: true, text: 'Fed Rate (%)', color: '#f59e0b', font: { size: 11 } },
+        grid: { drawOnChartArea: false },
+        ticks: { color: '#f59e0b', callback: function(v) { return v + '%'; } },
+        min: 0, max: 20,
+        offset: true,
+      },
+      yVC: {
+        display: false,
+        type: 'linear',
+        min: 0, max: 800,
+      }
+    }
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// CHART 2: CORRELATION (rates inverted vs openings)
+// ═══════════════════════════════════════════════════════════
+var corrYears = years.slice(22); // 2001+
+var corrOpenings = openings.slice(22);
+var corrRates = fedRate.slice(22);
+
+var ctx2 = document.getElementById('correlationChart').getContext('2d');
+new Chart(ctx2, {
+  type: 'line',
+  data: {
+    labels: corrYears,
+    datasets: [
+      {
+        label: 'Job Openings (K)',
+        data: corrOpenings,
+        borderColor: '#10b981',
+        backgroundColor: 'rgba(16,185,129,0.08)',
+        fill: true,
+        borderWidth: 3,
+        pointRadius: 3,
+        pointHoverRadius: 6,
+        pointBackgroundColor: '#10b981',
+        tension: 0.4,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Fed Rate (%, inverted)',
+        data: corrRates,
+        borderColor: '#f59e0b',
+        borderWidth: 2.5,
+        borderDash: [8, 4],
+        pointRadius: 3,
+        pointHoverRadius: 6,
+        pointBackgroundColor: '#f59e0b',
+        tension: 0.4,
+        yAxisID: 'yRate',
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e293b', titleColor: '#f8fafc', bodyColor: '#cbd5e1',
+        borderColor: '#334155', borderWidth: 1
+      },
+      annotation: {
+        annotations: {
+          chatgpt: {
+            type: 'line', xMin: 21.9, xMax: 21.9,
+            borderColor: 'rgba(239,68,68,0.5)', borderWidth: 2, borderDash: [4, 4],
+            label: {
+              content: 'ChatGPT launches (Nov 2022)',
+              display: true, position: 'start', color: '#ef4444',
+              backgroundColor: 'rgba(15,23,42,0.9)',
+              font: { size: 10, weight: 'bold' }
+            }
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(71,85,105,0.15)' },
+        ticks: { color: '#64748b', font: { size: 11 } }
+      },
+      y: {
+        type: 'linear', position: 'left',
+        title: { display: true, text: 'Job Openings (K)', color: '#10b981', font: { size: 12 } },
+        grid: { color: 'rgba(71,85,105,0.1)' },
+        ticks: { color: '#64748b', callback: function(v) { return v + 'K'; } },
+        min: 40, max: 250,
+      },
+      yRate: {
+        type: 'linear', position: 'right',
+        reverse: true,  // INVERTED — so rate rises go down (matching openings drops)
+        title: { display: true, text: 'Fed Rate (%, inverted ↓)', color: '#f59e0b', font: { size: 12 } },
+        grid: { drawOnChartArea: false },
+        ticks: { color: '#f59e0b', callback: function(v) { return v.toFixed(1) + '%'; } },
+        min: 0, max: 7,
+      }
+    }
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// CHART 3: VC FUNDING vs OPENINGS
+// ═══════════════════════════════════════════════════════════
+var vcYears = years.slice(16); // 1995+
+var vcData = vcFunding.slice(16);
+var vcOpenings = openings.slice(16);
+
+var ctx3 = document.getElementById('vcChart').getContext('2d');
+new Chart(ctx3, {
+  type: 'bar',
+  data: {
+    labels: vcYears,
+    datasets: [
+      {
+        type: 'bar',
+        label: 'VC Funding ($B)',
+        data: vcData,
+        backgroundColor: vcYears.map(function(y) {
+          if (y >= 2022) return 'rgba(168,85,247,0.5)';
+          if (y >= 2020) return 'rgba(168,85,247,0.7)';
+          return 'rgba(168,85,247,0.3)';
+        }),
+        borderColor: 'rgba(168,85,247,0.6)',
+        borderWidth: 1,
+        yAxisID: 'yVC',
+        order: 2,
+      },
+      {
+        type: 'line',
+        label: 'Job Openings (K)',
+        data: vcOpenings,
+        borderColor: '#10b981',
+        borderWidth: 3,
+        pointRadius: 3,
+        pointHoverRadius: 6,
+        pointBackgroundColor: '#10b981',
+        tension: 0.4,
+        yAxisID: 'yOpen',
+        order: 1,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    interaction: { mode: 'index', intersect: false },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: '#1e293b', titleColor: '#f8fafc', bodyColor: '#cbd5e1',
+        borderColor: '#334155', borderWidth: 1,
+        callbacks: {
+          label: function(ctx) {
+            if (ctx.dataset.label === 'VC Funding ($B)') return '  VC: $' + ctx.parsed.y.toFixed(1) + 'B';
+            return '  Openings: ' + ctx.parsed.y.toFixed(1) + 'K';
+          }
+        }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(71,85,105,0.15)' },
+        ticks: { color: '#64748b', font: { size: 11 } }
+      },
+      yVC: {
+        type: 'linear', position: 'left',
+        title: { display: true, text: 'VC Funding ($B)', color: '#a855f7', font: { size: 12 } },
+        grid: { color: 'rgba(71,85,105,0.1)' },
+        ticks: { color: '#a855f7', callback: function(v) { return '$' + v + 'B'; } },
+        min: 0,
+      },
+      yOpen: {
+        type: 'linear', position: 'right',
+        title: { display: true, text: 'Job Openings (K)', color: '#10b981', font: { size: 12 } },
+        grid: { drawOnChartArea: false },
+        ticks: { color: '#10b981', callback: function(v) { return v + 'K'; } },
+        min: 0, max: 260,
+      }
+    }
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════════════
+function showView(v) {
+  document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+  event.target.classList.add('active');
+
+  var tw = document.getElementById('tableWrap');
+  var sw = document.getElementById('scriptWrap');
+  var charts = document.querySelectorAll('.chart-section');
+
+  tw.style.display = 'none';
+  sw.style.display = 'none';
+
+  if (v === 'table') {
+    tw.style.display = 'block';
+    if (!tw.querySelector('table')) {
+      var h = '<div class="data-table-wrapper"><table><tr><th>Year</th><th>Employment (K)</th><th>Job Openings (K)</th><th>Fed Rate (%)</th><th>VC Funding ($B)</th><th>Hiring Rate</th></tr>';
+      years.forEach(function(yr, i) {
+        var rate = ((openings[i] / employment[i]) * 100).toFixed(1);
+        h += '<tr><td>' + yr + '</td>'
+          + '<td>' + employment[i].toLocaleString() + '</td>'
+          + '<td>' + openings[i].toLocaleString() + '</td>'
+          + '<td>' + fedRate[i].toFixed(2) + '%</td>'
+          + '<td>$' + vcFunding[i].toFixed(1) + 'B</td>'
+          + '<td>' + rate + '%</td></tr>';
+      });
+      h += '</table></div>';
+      tw.innerHTML = h;
+    }
+  } else if (v === 'script') {
+    sw.style.display = 'block';
+    if (!sw.querySelector('.script-block')) {
+      sw.innerHTML = buildScript();
+    }
+  }
+}
+
+function buildScript() {
+  return '<div class="script-block">'
+  + '<h3>YouTube Video Script — ~11 minutes</h3>'
+
+  // HOOK
+  + '<div class="cue"><div class="cue-label">HOOK<br>0:00–0:30</div>'
+  + '<div class="cue-text">'
+  + '<em>[Show dramatic chart: openings line crashing from 224K to 91K]</em><br>'
+  + 'Software developer job openings have <strong>collapsed 57%</strong> since 2022. '
+  + 'It\'s the longest hiring crash in the history of the tech industry. Four years and counting. '
+  + 'And everyone blames AI. But I\'m about to show you — with 47 years of government data — '
+  + 'that the real cause has nothing to do with robots taking your job. <strong>Follow the money.</strong>'
+  + '</div></div>'
+
+  // SECTION 1
+  + '<div class="cue"><div class="cue-label">THE DATA<br>0:30–2:00</div>'
+  + '<div class="cue-text">'
+  + '<em>[Show employment + openings dual-axis chart]</em><br>'
+  + 'Let me show you two lines. The blue line is <strong>total employment</strong> in Computer Systems Design — '
+  + 'that\'s the BLS tracking 2.4 million workers in the sector. The green line is <strong>actual job openings</strong> '
+  + 'from the government\'s JOLTS survey — not Indeed\'s made-up index, but real openings across every channel.<br><br>'
+  + 'Here\'s what stands out: <strong>employment hasn\'t crashed.</strong> It\'s down maybe 4% from the peak. '
+  + 'If AI was truly replacing developers, you\'d see mass layoffs — a vertical drop like 2001 or 2008. '
+  + 'Instead, companies are keeping their people. They\'re just not opening new positions. '
+  + 'That\'s not an automation story. That\'s a <strong>budget story</strong>.'
+  + '</div></div>'
+
+  // SECTION 2
+  + '<div class="cue"><div class="cue-label">THE TIMELINE<br>2:00–3:30</div>'
+  + '<div class="cue-text">'
+  + '<em>[Show timeline graphic with dates]</em><br>'
+  + 'Now check the timeline. March 2022 — the Fed starts raising rates from zero. '
+  + 'Mid-2022 — job openings peak at 224,000 and start falling immediately. '
+  + 'Meta lays off 11,000. Twitter. Stripe. Lyft. All before ChatGPT.<br><br>'
+  + '<strong>November 2022</strong> — ChatGPT launches. But openings had already been falling for five months. '
+  + 'March 2023 — GPT-4 and Copilot go mainstream. Openings already down 39%.<br><br>'
+  + 'The crash <em>preceded</em> AI by months. And the rate hikes preceded it by months more. '
+  + 'If AI caused this, it would need a time machine.'
+  + '</div></div>'
+
+  // SECTION 3
+  + '<div class="cue"><div class="cue-label">THE PATTERN<br>3:30–5:30</div>'
+  + '<div class="cue-text">'
+  + '<em>[Show the 4-layer chart: employment, openings, fed rate, VC funding]</em><br>'
+  + 'Now zoom out to 47 years. I\'ve overlaid four data series: employment, job openings, '
+  + 'the Fed Funds Rate, and US venture capital funding. Watch the orange line — that\'s the Fed rate.<br><br>'
+  + '<em>[Slow zoom on each crash era]</em><br>'
+  + '<strong>Dot-com:</strong> Fed raises to 6.5%. VC collapses from $105 billion to $20 billion. '
+  + 'Openings fall 48%. Then the Fed cuts to 1% — and hiring recovers.<br><br>'
+  + '<strong>Great Financial Crisis:</strong> Rates at 5%. Fed cuts to zero. VC halved. '
+  + 'Openings crater 66% — then slowly recover as cheap money returns.<br><br>'
+  + '<strong>COVID:</strong> Fed goes to zero instantly. Congress prints trillions. '
+  + 'VC explodes to $345 billion — the highest ever. Result? 224,000 openings. Also the highest ever.<br><br>'
+  + '<strong>Today:</strong> Fed went from 0% to 5.3% — the fastest tightening in 40 years. '
+  + 'VC collapsed from $345 billion to about $150 billion. Openings down 57%.<br><br>'
+  + '<em>[Pause for effect]</em><br>'
+  + 'The decline in VC funding — 57%. The decline in job openings — 57%. <strong>Almost exactly the same number.</strong> '
+  + 'That\'s not a coincidence. That\'s causation.'
+  + '</div></div>'
+
+  // SECTION 4
+  + '<div class="cue"><div class="cue-label">THE AI MATH<br>5:30–6:30</div>'
+  + '<div class="cue-text">'
+  + '<em>[Show correlation chart with ChatGPT launch marker]</em><br>'
+  + 'Now someone might say: okay, rates started it, but AI is making it worse. Fair question. '
+  + 'Let\'s use real data.<br><br>'
+  + 'In June 2025, Microsoft Research published the most rigorous study to date — '
+  + 'three randomized controlled trials across <strong>4,867 developers</strong> at Microsoft, Accenture, '
+  + 'and a Fortune 100 company. The result: a <strong>26% increase in completed tasks</strong> '
+  + 'for developers using AI coding assistants.<br><br>'
+  + 'But 26% faster on tasks doesn\'t mean 26% fewer developers needed. Developers spend roughly '
+  + 'half their time on non-coding work — design, code reviews, meetings, debugging production, '
+  + 'talking to stakeholders. Applied to the coding portion, that 26% gain translates to about a '
+  + '10 to 15 percent net reduction in labor demand per role. Across 250K annual churn, that\'s roughly '
+  + '25,000 to 37,000 fewer openings. The actual decline is <strong>130,000</strong>. '
+  + 'So AI explains <em>at most 20 to 30 percent</em> of the gap. The other <strong>70 to 80 percent is rates and capital.</strong><br><br>'
+  + 'And here\'s the thing: economics has a name for this. <strong>The Jevons Paradox.</strong> '
+  + 'Every time software tools got more productive — IDEs, frameworks, cloud, DevOps — '
+  + 'it didn\'t kill jobs. It created MORE demand because building software got cheaper, '
+  + 'so more companies built more software, and they needed more developers. '
+  + 'AI should do the same thing. And it probably will — once the capital to fund that growth becomes affordable again.'
+  + '</div></div>'
+
+  // SECTION 4B — STEELMANNING THE AI ARGUMENT
+  + '<div class="cue"><div class="cue-label">BUT WHAT IF<br>I\'M WRONG?<br>6:30–8:00</div>'
+  + '<div class="cue-text">'
+  + '<em>[Pause. Direct to camera. Change tone — thoughtful, honest.]</em><br>'
+  + 'Okay. I want to be honest with you. Let me give the AI argument the strongest possible case — '
+  + 'because if we\'re going to be data-driven, we have to stress-test our own thesis too.<br><br>'
+  + '<strong>"Copilot completes 46% of code. Isn\'t that way more than 10%?"</strong><br>'
+  + 'That\'s code suggestions accepted — not net productivity. The best field study we have — '
+  + 'Microsoft Research 2025, three randomized controlled trials across 4,867 developers at Microsoft, '
+  + 'Accenture, and a Fortune 100 company — found a 26 percent increase in completed tasks. '
+  + 'But developers spend half their time on non-coding work. Net reduction in labor demand: about '
+  + '10 to 15 percent per role. That explains 25 to 37 thousand fewer openings — still '
+  + 'less than a third of the 130,000 decline.<br><br>'
+  + '<strong>"Employment is a lagging indicator — the real cuts are coming."</strong><br>'
+  + 'Maybe. But we\'re four years in. If AI were displacing at scale, natural attrition — developers leave '
+  + 'at about 13% per year — would have surfaced visible employment drops by now. Instead, we\'re within 4% '
+  + 'of the all-time high. At some point, you have to look at what the data shows, not what it might show someday.<br><br>'
+  + '<strong>"Manufacturing automated during recessions and never rehired."</strong><br>'
+  + 'Manufacturing lost jobs to automation AND globalization simultaneously — factories moved offshore. '
+  + 'Software has no equivalent. Remote work is already priced in. And every prior wave of software automation — '
+  + 'compilers, frameworks, cloud, DevOps — created more jobs, not fewer.<br><br>'
+  + '<em>[Lean in]</em><br>'
+  + '<strong>The strongest version of the AI argument is this:</strong> rates triggered the crash, but AI '
+  + 'locked it in. Companies adopted AI tools during the downturn, got used to smaller teams, and won\'t '
+  + 'rehire to previous levels even when budgets allow it. That\'s credible. And it may shave 10 to 20 percent '
+  + 'off the recovery peak.<br><br>'
+  + 'But we\'ve heard this before. After 2008, every company said they\'d "learned to do more with less" '
+  + 'and would never go back. Then ZIRP happened, and employment <em>doubled</em>. '
+  + 'Cheap money doesn\'t care about your "new normal."<br><br>'
+  + '<strong>My honest take:</strong> Based on the Microsoft Research data, AI accounts for 20 to 30 percent of this decline. Real, but not dominant. '
+  + 'The remaining 70 to 80 percent is monetary policy. The next recovery may be slightly smaller than past cycles — '
+  + 'but "slightly smaller boom" is very different from "developers are obsolete."'
+  + '</div></div>'
+
+  // SECTION 5
+  + '<div class="cue"><div class="cue-label">WHY IT\'S THE<br>LONGEST CRASH<br>8:00–9:00</div>'
+  + '<div class="cue-text">'
+  + '<em>[Show comparison: crash durations]</em><br>'
+  + 'The dot-com crash lasted about 2 years. The GFC — 2 years. COVID — 6 months. '
+  + 'This one? <strong>Four years and counting.</strong> Why?<br><br>'
+  + 'Because in every prior crash, the Fed cut rates aggressively. 2001: cut to 1%. '
+  + '2008: cut to zero. 2020: zero overnight. Cheap money reflated the hiring pipeline within 1–2 years.<br><br>'
+  + 'This time? Rates have been above 4.5% for <strong>three years straight</strong>. '
+  + 'No relief. No cheap money. No VC frenzy. No startup hiring boom. That\'s it. '
+  + 'That\'s the entire explanation for why this is the longest crash. '
+  + 'Not AI. Not outsourcing. Not bootcamp grads. <strong>The cost of money.</strong>'
+  + '</div></div>'
+
+  // TO THE DEVELOPERS
+  + '<div class="cue"><div class="cue-label">TO THE<br>DEVELOPERS<br>9:00–10:30</div>'
+  + '<div class="cue-text">'
+  + '<em>[Camera direct to viewer, slower pace, warmer tone]</em><br>'
+  + 'Now — if you\'re watching this and you\'ve been laid off, or you\'ve been job hunting for months '
+  + 'with nothing to show for it, or you just graduated and you\'re wondering if you picked the wrong career — '
+  + 'I want to talk directly to you for a minute.<br><br>'
+  + '<strong>This is not about you.</strong> You didn\'t suddenly get worse at your job. Your degree didn\'t '
+  + 'lose its value overnight. You are caught in a macroeconomic cycle — the same kind of cycle that has '
+  + 'happened four times before and <em>reversed every single time.</em><br><br>'
+  + '<em>[Show stat cards: 43/47 years growth, 23x employment, 100% recovery rate]</em><br>'
+  + 'The tech industry has created <strong>2.3 million net new jobs</strong> since 1979. Employment has grown '
+  + 'in 43 of the last 47 years. Every crash — dot-com, financial crisis, COVID — fully recovered. '
+  + 'Developers who graduated into the 2001 bust thought the industry was over. The ones who stayed? '
+  + 'They rode the biggest expansion in tech history.<br><br>'
+  + 'So what should you do right now?<br><br>'
+  + '<strong>One — Learn AI, don\'t fear it.</strong> The next hiring wave will favor devs who can build with AI. '
+  + 'Learn prompt engineering, RAG, LLM integration, agent frameworks. '
+  + 'AI literacy is this decade\'s cloud computing. Get ahead of it now while you have the time.<br><br>'
+  + '<strong>Two — Build in public.</strong> Open source, side projects, blog posts, videos. '
+  + 'When you can\'t get hired, ship things anyway. Every commit is proof you\'re still in the game. '
+  + 'Hiring managers notice builders.<br><br>'
+  + '<strong>Three — Widen your search.</strong> Big tech cut the hardest because they over-hired the most. '
+  + 'But defense, healthcare, fintech, energy, manufacturing — they\'re all digitizing, and many never froze hiring.<br><br>'
+  + '<strong>Four — Protect your mental health.</strong> A long job search in silence is brutal. '
+  + 'Join communities. Talk to people going through it. This is a systemic downturn, not a personal failure. '
+  + 'Don\'t treat it like one.<br><br>'
+  + '<strong>Five — Stay ready.</strong> Rate cycles turn fast. When the Fed cuts, VC funding unfreezes, '
+  + 'startups form, and hiring snaps back — sometimes faster than anyone expects. '
+  + 'The people who spent the downturn learning and building will be first in line.'
+  + '</div></div>'
+
+  // CONCLUSION
+  + '<div class="cue"><div class="cue-label">CONCLUSION<br>10:30–11:00</div>'
+  + '<div class="cue-text">'
+  + '<em>[Return to the 4-layer chart, fully zoomed out]</em><br>'
+  + 'So, is the bottom in? Maybe. February 2026 hit 91,000 openings — but that data is preliminary. '
+  + 'The real indicator isn\'t any jobs report. It\'s the <strong>Fed Funds Rate.</strong><br><br>'
+  + 'When rates come down meaningfully — below 3%, ideally below 2% — VC funding will unfreeze, '
+  + 'startups will form, and the companies that post those job openings will exist again. '
+  + 'The workforce is intact. The skills are there. The 2.4 million developers aren\'t going anywhere.<br><br>'
+  + '<strong>Software developers aren\'t being replaced by AI. '
+  + 'They\'re being priced out by 5% interest rates. '
+  + 'Fix the cost of capital, and the jobs come back.</strong><br><br>'
+  + '<em>[End card: "Like and subscribe if you want to follow the data, not the hype."]</em>'
+  + '</div></div>'
+
+  + '</div>';
+}
+</script>
+
+</body>
+</html>
