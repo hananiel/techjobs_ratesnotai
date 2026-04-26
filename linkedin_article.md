@@ -101,7 +101,7 @@ Software developers aren't being replaced by AI. They're being priced out by 5% 
 
 ---
 
-📊 **Interactive charts with all 47 years of data:** [LINK TO GITHUB PAGES]
+📊 **Interactive charts with all 47 years of data:** [https://hananiel.github.io/techjobs_ratesnotai/]
 
 *Data sources: BLS CES (series CES6054150001), BLS JOLTS (series JTS510000000000000JOL), Federal Reserve (FEDFUNDS), NVCA/PitchBook, Microsoft Research 2025 (Cui et al., "The Effects of Generative AI on High-Skilled Work: Evidence from Three Field Experiments with Software Developers"), McKinsey 2023 ("Unleashing Developer Productivity with Generative AI"). All publicly available.*
 
